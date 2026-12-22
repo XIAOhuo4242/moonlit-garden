@@ -4,6 +4,7 @@
   "private": true,
   "description": "月夜花园：星火对决 —— 植物大战僵尸联机重制版",
   "main": "server.js",
+  "bin": { "moonlit-garden": "render-bootstrap.js" },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
