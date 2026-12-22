@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: moonlit-garden
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev --no-audit --no-fund
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: MG_TEST_HOOKS
+        value: "0"

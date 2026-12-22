@@ -1,0 +1,16 @@
+{
+  "name": "moonlit-garden",
+  "version": "1.0.0",
+  "private": true,
+  "description": "月夜花园：星火对决 —— 植物大战僵尸联机重制版",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/engine.test.js && node tests/server.test.js",
+    "test:e2e": "node tests/e2e.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "devDependencies": { "playwright-core": "^1.49.0" }
+}
