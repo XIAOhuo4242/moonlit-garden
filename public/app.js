@@ -248,7 +248,7 @@
     const pollOnce = async () => {
       const ctrl = new AbortController(); T.pollAbort.push(ctrl);
       try {
-        const r = await fetch('/api/rt/poll?sid=' + encodeURIComponent(T.sid), { cache: 'no-store', signal: ctrl.signal });
+        const r = await fetch('/api/rt/poll?sid=' + encodeURIComponent(T.sid), { cache: 'no-store', signal: ctrl.signal, headers: { 'ngrok-skip-browser-warning': 'true' } });
         const idx = T.pollAbort.indexOf(ctrl); if (idx >= 0) T.pollAbort.splice(idx, 1);
         if (T.closed) return;
         if (r.status === 410 || r.status === 404) { fireClose(); return; }
@@ -268,7 +268,7 @@
       const next = T.outbox.shift(); if (next == null) return;
       T.sending = true;
       fetch('/api/rt/send?sid=' + encodeURIComponent(T.sid), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: next, cache: 'no-store'
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' }, body: next, cache: 'no-store'
       }).then(r => {
         if (T.closed) return;
         if (r.status === 410 || r.status === 404) { fireClose(); return; }
@@ -288,12 +288,12 @@
       const sid = T.sid; if (!sid) return;
       try {
         if (navigator.sendBeacon) navigator.sendBeacon('/api/rt/disconnect?sid=' + encodeURIComponent(sid), '');
-        else fetch('/api/rt/disconnect?sid=' + encodeURIComponent(sid), { method: 'POST', keepalive: true }).catch(() => {});
+        else fetch('/api/rt/disconnect?sid=' + encodeURIComponent(sid), { method: 'POST', keepalive: true, headers: { 'ngrok-skip-browser-warning': 'true' } }).catch(() => {});
       } catch (_) {}
     };
     T.connect = async () => {
       try {
-        const r = await fetch('/api/rt/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' });
+        const r = await fetch('/api/rt/connect', { method: 'POST', headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' }, body: '{}', cache: 'no-store' });
         if (!r.ok) throw new Error('connect ' + r.status);
         const j = await r.json(); if (!j || !j.sid) throw new Error('no sid');
         if (T.closed) {
@@ -1341,7 +1341,7 @@
   /* ============================ 联机状态轮询 / 全屏 ============================ */
   async function refreshStatus() {
     try {
-      const res = await fetch('/api/status', { cache: 'no-store' });
+      const res = await fetch('/api/status', { cache: 'no-store', headers: { 'ngrok-skip-browser-warning': 'true' } });
       if (!res.ok) throw new Error('bad status');
       const data = await res.json();
       app.serverOk = true; app.onlineInfo = data;
