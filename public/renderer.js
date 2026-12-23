@@ -685,10 +685,10 @@
       ctx.fillStyle = '#fff'; ctx.fillRect(-3, -78, 6, 5);
       ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(16, -50); ctx.lineTo(28, -66); ctx.stroke();
-    } else if (z.type === 'pole') {
+    } else if (z.type === 'pole' && z.pole !== false) {
       ctx.strokeStyle = '#b8863a'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(18, -20); ctx.lineTo(30, -76); ctx.stroke();
-    } else if (z.type === 'ladder') {
+    } else if (z.type === 'ladder' && z.ladder !== false) {
       ctx.strokeStyle = '#c8a25a'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(16, -18); ctx.lineTo(28, -74); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(24, -16); ctx.lineTo(36, -72); ctx.stroke();
