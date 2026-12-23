@@ -686,6 +686,7 @@
   /* ============================ 页面切换 ============================ */
   function setScreenHome() {
     app.screen = 'home'; $('gameScreen').classList.add('hidden'); $('homeScreen').classList.remove('hidden');
+    document.body.classList.remove('in-game'); closeSideDrawer();
     app.local = null; app.cardsBuiltFor = null; app.cardEls = [];
     const rail = $('cardRail'); if (rail) rail.innerHTML = '';
     app.ui.selected = null; app.ui.hover = { row: -1, col: -1 };
@@ -698,6 +699,7 @@
   }
   function enterGameScreen() {
     app.screen = 'game'; $('homeScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden');
+    document.body.classList.add('in-game'); closeSideDrawer();
     app.local = null; app.remoteState = null; app.blankState = null; app.blankKey = null;
     app.cardsBuiltFor = null; app.cardEls = []; $('cardRail').innerHTML = '';
     app.ui.selected = null; app.ui.hover = { row: -1, col: -1 }; app.ui.side = 'plant';
@@ -710,6 +712,7 @@
   }
   function leaveGameToRoomView(showNote) {
     app.screen = 'home'; $('gameScreen').classList.add('hidden'); $('homeScreen').classList.remove('hidden');
+    document.body.classList.remove('in-game'); closeSideDrawer();
     app.local = null; app.remoteState = null; app.blankState = null; app.blankKey = null; app.cardsBuiltFor = null; app.cardEls = [];
     $('cardRail').innerHTML = ''; app.ui.selected = null; app.ui.hover = { row: -1, col: -1 };
     app.overlaySig = ''; app.lastRoomPhase = null; app.lastCountdownN = null; app.rulesSig = ''; app.unitSig = ''; app.oppSig = '';
@@ -1351,12 +1354,49 @@
     }
     updateNetPill();
   }
+  function nativeFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || null;
+  }
+  function fsIsActive() {
+    return !!(nativeFullscreenElement() || document.documentElement.classList.contains('fs-fallback'));
+  }
+  function closeSideDrawer() {
+    document.documentElement.classList.remove('side-open');
+    const btn = $('fsCmdBtn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleSideDrawer(force) {
+    if (!fsIsActive() || app.screen !== 'game') { closeSideDrawer(); return; }
+    const open = force == null ? !document.documentElement.classList.contains('side-open') : !!force;
+    document.documentElement.classList.toggle('side-open', open);
+    const btn = $('fsCmdBtn'); if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function syncFullscreenState() {
+    const active = fsIsActive();
+    document.documentElement.classList.toggle('fs-active', active);
+    if (!active) closeSideDrawer();
+  }
   function toggleFullscreen() {
     ensureAudio();
-    try {
-      if (!document.fullscreenElement) { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); }
-      else if (document.exitFullscreen) document.exitFullscreen();
-    } catch (_) {}
+    const docEl = document.documentElement;
+    if (docEl.classList.contains('fs-fallback')) {
+      docEl.classList.remove('fs-fallback'); syncFullscreenState(); return;
+    }
+    if (nativeFullscreenElement()) {
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+      try { const p = exitFs && exitFs.call(document); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+      return;
+    }
+    const enterFallback = () => {
+      if (nativeFullscreenElement()) return;
+      docEl.classList.add('fs-fallback'); syncFullscreenState();
+    };
+    const request = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    if (request) {
+      try {
+        const p = request.call(docEl);
+        if (p && p.catch) p.catch(enterFallback);
+      } catch (_) { enterFallback(); }
+    } else enterFallback();
   }
 
   /* ============================ 英雄区动态预览 ============================ */
@@ -1463,6 +1503,11 @@
     $('guideBtn').addEventListener('click', () => openGuide('rules'));
     $('sfxBtn').addEventListener('click', toggleSfx);
     $('fullBtn').addEventListener('click', toggleFullscreen);
+    $('fsCmdBtn').addEventListener('click', () => { ensureAudio(); toggleSideDrawer(); });
+    $('fsSideClose').addEventListener('click', closeSideDrawer);
+    $('fsSideBackdrop').addEventListener('click', closeSideDrawer);
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenState);
     $('guideCloseBtn').addEventListener('click', closeGuide);
     $('guideDoneBtn').addEventListener('click', closeGuide);
     $('guideModal').addEventListener('click', e => { if (e.target === $('guideModal')) closeGuide(); });
