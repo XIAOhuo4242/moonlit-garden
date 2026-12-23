@@ -705,11 +705,13 @@
       if (!plant) { z.moving = true; continue; }
 
       if (z.pole) {
-        z.x = (col + 1) * CELL_W + 14; z.pole = false; z.moving = true;
+        // 僵尸从右向左进攻，越过植物后应落在植物左侧（更靠近房屋的一侧），
+        // 否则会退回植物右侧并再次撞上同一株植物开始啃食。
+        z.x = col * CELL_W - 14; z.pole = false; z.moving = true;
         continue;
       }
       if (z.ladder && (plant.type === 'wallnut' || plant.type === 'tallnut')) {
-        z.x = (col + 1) * CELL_W + 14; z.ladder = false; z.moving = true;
+        z.x = col * CELL_W - 14; z.ladder = false; z.moving = true;
         continue;
       }
       z.moving = false;
