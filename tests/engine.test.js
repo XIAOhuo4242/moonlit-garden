@@ -288,6 +288,40 @@ test('房屋突破与小推车：推车救场一次，第二次破防则僵尸�
   assert.equal(s.endReason, 'house');
 });
 
+test('梯子与撑杆越过植物：落在植物左侧、不啃目标，梯子只对坚果生效', () => {
+  for (const [type, plantType, flag] of [
+    ['ladder', 'wallnut', 'ladder'],
+    ['ladder', 'tallnut', 'ladder'],
+    ['pole', 'peashooter', 'pole']
+  ]) {
+    const s = E.createState({ mode: 'online', round: 1, seed: 71 });
+    s.sun = 500; s.plants = []; s.zombies = [];
+    assert.equal(E.plantAt(s, plantType === 'tallnut' ? 'wallnut' : plantType, 2, 4).ok, true);
+    const plant = s.plants.find(p => p.row === 2 && p.col === 4);
+    if (plantType === 'tallnut') { plant.type = 'tallnut'; plant.maxHp = 1200; plant.hp = 1200; }
+    const hp = plant.hp;
+    const z = addTestZombie(s, type, 2, 4 * E.CELL_W + 2);
+    E.step(s, 0.05);
+    assert.equal(z[flag], false, `${type} 应消耗一次翻越能力`);
+    assert.equal(plant.hp, hp, `${type} 越过时不应啃食目标植物`);
+    assert.ok(z.x < 4 * E.CELL_W, `${type} 应落在植物左侧`);
+    assert.ok(z.x > 3 * E.CELL_W, `${type} 应只越过当前植物`);
+    stepFor(s, 0.4);
+    assert.equal(plant.hp, hp, `${type} 越过之后不应回头啃同一株植物`);
+  }
+
+  // 设计约定：梯子只对坚果/高坚果生效，遇到普通植物仍按普通僵尸处理
+  const s = E.createState({ mode: 'online', round: 1, seed: 72 });
+  s.sun = 500; s.plants = []; s.zombies = [];
+  assert.equal(E.plantAt(s, 'sunflower', 2, 4).ok, true);
+  const sun = s.plants.find(p => p.row === 2 && p.col === 4);
+  const hp = sun.hp;
+  const z = addTestZombie(s, 'ladder', 2, 4 * E.CELL_W + 2);
+  E.step(s, 0.05);
+  assert.equal(z.ladder, true, '梯子不应被普通植物消耗');
+  assert.ok(sun.hp < hp, '梯子僵尸遇到普通植物应正常啃食');
+});
+
 test('萤火兰星火弹：命中后连锁弹射，至多 3 个目标且后段衰减', () => {
   const s = E.createState({ mode: 'online', round: 1, seed: 61 });
   s.plants = [];
