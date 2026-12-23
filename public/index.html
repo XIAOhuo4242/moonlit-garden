@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/styles.css">
   <script defer src="/engine.js"></script>
   <script defer src="/renderer.js"></script>
-  <script defer src="/app.js?v=4"></script>
+  <script defer src="/app.js?v=5"></script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -209,7 +209,8 @@
           </div>
         </div>
 
-        <aside class="battle-side" aria-label="作战面板">
+        <aside class="battle-side" id="battleSide" aria-label="作战面板">
+          <button type="button" id="fsSideClose" class="side-close-btn">✕ 收起指挥台</button>
           <section class="side-card identity-card">
             <div class="identity-row" id="identityRow">
               <span id="sideIcon">🌻</span>
@@ -255,6 +256,8 @@
           </div>
         </aside>
       </div>
+      <div id="fsSideBackdrop" class="fs-side-backdrop" aria-hidden="true"></div>
+      <button type="button" id="fsCmdBtn" class="fs-cmd-btn" aria-controls="battleSide" aria-expanded="false">⌘ 指挥台</button>
     </section>
   </main>
 
