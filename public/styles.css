@@ -596,7 +596,7 @@ button, .card { -webkit-tap-highlight-color: transparent; }
   .codex-grid { grid-template-columns: 1fr; }
   .toast-root { top: 58px; }
 }
-@media (max-width: 720px) {
+@media (max-width: 720px), (orientation: landscape) and (max-height: 520px) {
   /* 小屏时让倒计时 / 回合结算变成全屏弹层，避免被 16:9 棋盘裁切 */
   .board-overlay {
     position: fixed; inset: 0; z-index: 55; border-radius: 0; padding: 20px 14px; overflow-y: auto; align-items: flex-start;
@@ -674,6 +674,108 @@ button, .card { -webkit-tap-highlight-color: transparent; }
   .hero h1 { margin-top: 10px; margin-bottom: 9px; font-size: clamp(32px, 3.6vw, 45px); }
   .hero-stage { max-width: 610px; }
 }
+/* ---------- 手机全屏游戏模式 ----------
+   全屏时不再依赖页面滚动：横屏棋盘 + 卡牌并排，竖屏上方棋盘/卡牌、下方可滚动指挥台。 */
+.fs-cmd-btn, .fs-side-backdrop, .side-close-btn { display: none; }
+
+@media (max-width: 1100px) {
+  html.fs-active body.in-game { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+  html.fs-active body.in-game .topbar {
+    width: 100%; max-width: none;
+    height: calc(44px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+  }
+  html.fs-active body.in-game .topbar .brand-en,
+  html.fs-active body.in-game .topbar .icon-btn span { display: none; }
+  html.fs-active body.in-game .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
+  html.fs-active body.in-game .brand-cn { font-size: 14px; }
+  html.fs-active body.in-game .icon-btn { padding: 6px 7px; }
+  html.fs-active body.in-game .net-pill { margin-right: 2px; padding: 4px 8px; font-size: 9px; }
+  html.fs-active body.in-game #gameScreen {
+    display: flex; flex-direction: column;
+    width: 100%; max-width: none; margin: 0;
+    height: calc(100vh - 44px - env(safe-area-inset-top, 0px));
+    height: calc(100dvh - 44px - env(safe-area-inset-top, 0px));
+    padding: 4px max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    overflow: hidden;
+  }
+  html.fs-active body.in-game .battle-layout {
+    flex: 1 1 0; min-height: 0; width: 100%; max-width: none; margin: 0;
+    display: flex; flex-direction: column; gap: 4px; align-items: stretch;
+  }
+  html.fs-active body.in-game .battle-main {
+    flex: none; width: 100%; max-width: none; margin: 0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  html.fs-active body.in-game .board-top { flex: none; min-height: 0; gap: 4px; }
+  html.fs-active body.in-game .resource-badge { min-width: 0; padding: 3px 7px 3px 5px; gap: 5px; border-radius: 10px; }
+  html.fs-active body.in-game .res-icon { width: 24px; height: 24px; font-size: 15px; border-radius: 8px; }
+  html.fs-active body.in-game .resource-badge small { font-size: 8px; }
+  html.fs-active body.in-game .resource-badge strong { font-size: 18px; }
+  html.fs-active body.in-game .res-cap { padding-bottom: 2px; font-size: 8px; }
+  html.fs-active body.in-game .chip { padding: 3px 7px; gap: 3px; font-size: 9px; }
+  html.fs-active body.in-game .board-shell { flex: none; width: 100%; max-width: 100%; border-radius: 12px; }
+  html.fs-active body.in-game .card-tray { flex: none; padding: 4px 8px; border-radius: 12px; box-shadow: none; }
+  html.fs-active body.in-game .tray-head { min-height: 15px; margin-bottom: 2px; }
+  html.fs-active body.in-game .tray-map { display: none; }
+  html.fs-active body.in-game .card { min-height: 45px; }
+  html.fs-active body.in-game .card-rail { grid-auto-columns: 58px; gap: 4px; }
+  html.fs-active body.in-game .card-rail.zombie { grid-auto-columns: 64px; }
+  html.fs-active body.in-game .battle-side {
+    flex: 1 1 0; min-height: 0; width: 100%; max-width: none; margin: 0;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-width: 1100px) and (orientation: landscape) {
+  html.fs-active body.in-game .battle-layout { display: block; position: relative; }
+  html.fs-active body.in-game .battle-main {
+    height: 100%; display: grid; align-items: start;
+    grid-template-columns: minmax(0, 1fr) clamp(170px, 30vw, 260px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px; row-gap: 4px;
+  }
+  html.fs-active body.in-game .board-top { grid-column: 1 / -1; grid-row: 1; flex-wrap: nowrap; }
+  html.fs-active body.in-game .board-chips { flex-wrap: nowrap; overflow: hidden; }
+  html.fs-active body.in-game .conn-chip { display: none; }
+  html.fs-active body.in-game .board-shell {
+    grid-column: 1; grid-row: 2; justify-self: center; align-self: center;
+    width: min(100%, calc((100vh - 118px) * 1.72174));
+    width: min(100%, calc((100dvh - 118px) * 1.72174));
+    height: auto; max-width: 100%;
+  }
+  html.fs-active body.in-game .card-tray { grid-column: 2; grid-row: 2; align-self: start; min-height: 0; }
+  html.fs-active body.in-game .card-rail { grid-template-rows: repeat(2, 45px); grid-auto-columns: 56px; }
+  html.fs-active body.in-game .card-rail.zombie { grid-auto-columns: 62px; }
+  html.fs-active body.in-game .battle-side { display: none; }
+  html.fs-active body.in-game .fs-cmd-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    position: fixed; z-index: 55; right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(184, 240, 120, .36);
+    background: rgba(8, 26, 20, .94); color: #e7f4d4; font-family: inherit; font-size: 11px; font-weight: 700;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .35); cursor: pointer;
+  }
+  html.fs-active.side-open body.in-game .fs-side-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 58; background: rgba(2, 9, 7, .72);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  html.fs-active.side-open body.in-game .battle-side {
+    display: block; position: fixed; z-index: 59;
+    top: calc(48px + env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    width: min(360px, calc(100vw - 16px)); max-width: none;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 10px; border-radius: 16px; border: 1px solid var(--line-strong);
+    background: linear-gradient(160deg, rgba(17, 38, 31, .99), rgba(7, 20, 16, .99));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .58);
+  }
+  html.fs-active body.in-game .side-close-btn {
+    display: block; width: 100%; margin-bottom: 7px; padding: 7px 10px; border-radius: 10px;
+    border: 1px solid rgba(184, 240, 120, .3); background: rgba(184, 240, 120, .1); color: #eaf7d2;
+    font: inherit; font-size: 11px; font-weight: 700; text-align: center; cursor: pointer;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
