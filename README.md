@@ -278,3 +278,4 @@ npm run test:e2e
 ## 许可
 
 仅用于学习与自用。第三方依赖：`ws`（MIT）；开发期可选依赖：`playwright-core`（Apache-2.0）。其余代码与界面为本项目编写，原始游戏机制与矢量造型改编自你提供的网页。
+https://emperor-quotable-skater.ngrok-free.dev/
